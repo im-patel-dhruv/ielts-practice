@@ -107,7 +107,10 @@
       } else {
         clearInterval(timerInterval);
         timerInterval = null;
-        alert(`Time's up for ${task.label}! Stop writing and review your answers.`);
+        const submitBtn = Array.from(document.querySelectorAll('button'))
+  .find(b => b.textContent.toLowerCase().includes('submit'));
+if (submitBtn) submitBtn.click();
+alert(`Time's up for ${task.label}! Your response has been auto-submitted for checking.`);
       }
     }, 1000);
   }

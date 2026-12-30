@@ -35,7 +35,7 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
-  <!-- Auto-Start IELTS Listening (35m) & Reading (60m with Part Blink) Timer -->
+<!-- Auto-Detect IELTS Listening (35m) & Reading (60m + Red Blink) Timer -->
 <style>
   @keyframes redBlinkAlert {
     0%   { background-color: rgba(239, 68, 68, 0); }
@@ -54,26 +54,32 @@
 <div id="ielts-lr-timer-bar" style="
   position: sticky; top: 0; z-index: 9999;
   background: #0f172a; color: #f8fafc;
-  padding: 10px 18px; display: flex; flex-wrap: wrap;
-  align-items: center; justify-content: center; gap: 12px;
+  padding: 10px 18px; display: flex;
+  align-items: center; justify-content: center; gap: 14px;
   font-family: system-ui, sans-serif; border-bottom: 2px solid #334155;
   box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
   
-  <span id="lr-timer-label" style="font-size: 14px; font-weight: 600; color: #94a3b8;">⏱️ Reading (60m) — Auto-start on typing:</span>
-  
-  <button onclick="setLRMode(60, 'Reading (60m)')" style="background:#1e293b;color:#fff;border:1px solid #475569;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;">Reading 60m</button>
-  <button onclick="setLRMode(35, 'Listening (35m)')" style="background:#1e293b;color:#fff;border:1px solid #475569;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;">Listening 35m</button>
-
-  <span id="lr-timer-display" style="font-size: 22px; font-weight: 700; min-width: 75px; text-align: center; color: #38bdf8;">60:00</span>
+  <span id="lr-timer-label" style="font-size: 14px; font-weight: 600; color: #94a3b8;">⏱️ Auto-detecting module...</span>
+  <span id="lr-timer-display" style="font-size: 22px; font-weight: 700; min-width: 75px; text-align: center; color: #38bdf8;">35:00</span>
   <button onclick="resetLRTimer()" style="background:#dc2626;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;">Reset</button>
 </div>
 
 <script>
-  let lrMinutes = 60;
-  let lrLabel = 'Reading (60m)';
+  let lrMinutes = 35;
+  let lrLabel = 'Listening (35m)';
   let lrSeconds = lrMinutes * 60;
   let lrInterval = null;
   let lrStarted = false;
+
+  function detectLRModule() {
+    const selects = document.querySelectorAll('select');
+    for (const s of selects) {
+      const txt = (s.options[s.selectedIndex]?.text || s.value || '').toLowerCase();
+      if (txt.includes('reading')) return { mins: 60, label: 'Reading (60m)' };
+      if (txt.includes('listening')) return { mins: 35, label: 'Listening (35m)' };
+    }
+    return { mins: 35, label: 'Listening (35m)' };
+  }
 
   function triggerRedBlink(msg) {
     const overlay = document.createElement('div');
@@ -93,16 +99,13 @@
     el.style.color = lrSeconds <= 300 ? '#f87171' : '#38bdf8';
   }
 
-  function setLRMode(mins, label) {
-    lrMinutes = mins;
-    lrLabel = label;
-    resetLRTimer();
-  }
-
   function resetLRTimer() {
     clearInterval(lrInterval);
     lrInterval = null;
     lrStarted = false;
+    const mod = detectLRModule();
+    lrMinutes = mod.mins;
+    lrLabel = mod.label;
     lrSeconds = lrMinutes * 60;
     document.getElementById('lr-timer-label').textContent = `⏱️ ${lrLabel} — Auto-start on typing:`;
     updateLRDisplay();
@@ -110,14 +113,20 @@
 
   function startLRTimer() {
     if (lrStarted) return;
+    const mod = detectLRModule();
+    lrMinutes = mod.mins;
+    lrLabel = mod.label;
+    lrSeconds = lrMinutes * 60;
     lrStarted = true;
     document.getElementById('lr-timer-label').textContent = `⏱️ ${lrLabel} Running:`;
+    updateLRDisplay();
+
     lrInterval = setInterval(() => {
       if (lrSeconds > 0) {
         lrSeconds--;
         updateLRDisplay();
 
-        // Reading 60m mate part shift alerts (15m / 20m / 25m split)
+        // Reading 60m mate part shift red blink alerts (15m / 20m / 25m)
         if (lrMinutes === 60 && lrSeconds === 45 * 60) {
           triggerRedBlink('🔴 15 min thai gai! Part 2 ma shift thav!');
         } else if (lrMinutes === 60 && lrSeconds === 25 * 60) {
@@ -134,14 +143,29 @@
     }, 1000);
   }
 
+  window.addEventListener('DOMContentLoaded', () => {
+    resetLRTimer();
+
+    // Module dropdown change thay etle auto 35m <-> 60m reset
+    document.querySelectorAll('select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        resetLRTimer();
+      });
+    });
+  });
+
+  // Candidate Name box chhodi ne answer box ma type karta j timer start
   document.addEventListener('input', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+      const ph = (e.target.placeholder || '').toLowerCase();
+      if (ph.includes('name')) return;
       if (!lrStarted && e.target.value.trim().length > 0) {
         startLRTimer();
       }
     }
   });
 
+  // Submit / Check button click thay etle timer stop
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (btn && (btn.textContent.toLowerCase().includes('submit') || btn.textContent.toLowerCase().includes('check'))) {

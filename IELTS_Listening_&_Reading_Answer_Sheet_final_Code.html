@@ -35,7 +35,125 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
+  <!-- Auto-Start IELTS Listening (35m) & Reading (60m with Part Blink) Timer -->
+<style>
+  @keyframes redBlinkAlert {
+    0%   { background-color: rgba(239, 68, 68, 0); }
+    25%  { background-color: rgba(239, 68, 68, 0.35); }
+    50%  { background-color: rgba(239, 68, 68, 0.12); }
+    75%  { background-color: rgba(239, 68, 68, 0.35); }
+    100% { background-color: rgba(239, 68, 68, 0); }
+  }
+  .part-blink-overlay {
+    position: fixed; inset: 0; z-index: 99999;
+    pointer-events: none;
+    animation: redBlinkAlert 1.8s ease-in-out forwards;
+  }
+</style>
 
+<div id="ielts-lr-timer-bar" style="
+  position: sticky; top: 0; z-index: 9999;
+  background: #0f172a; color: #f8fafc;
+  padding: 10px 18px; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: center; gap: 12px;
+  font-family: system-ui, sans-serif; border-bottom: 2px solid #334155;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
+  
+  <span id="lr-timer-label" style="font-size: 14px; font-weight: 600; color: #94a3b8;">⏱️ Reading (60m) — Auto-start on typing:</span>
+  
+  <button onclick="setLRMode(60, 'Reading (60m)')" style="background:#1e293b;color:#fff;border:1px solid #475569;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;">Reading 60m</button>
+  <button onclick="setLRMode(35, 'Listening (35m)')" style="background:#1e293b;color:#fff;border:1px solid #475569;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;">Listening 35m</button>
+
+  <span id="lr-timer-display" style="font-size: 22px; font-weight: 700; min-width: 75px; text-align: center; color: #38bdf8;">60:00</span>
+  <button onclick="resetLRTimer()" style="background:#dc2626;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;">Reset</button>
+</div>
+
+<script>
+  let lrMinutes = 60;
+  let lrLabel = 'Reading (60m)';
+  let lrSeconds = lrMinutes * 60;
+  let lrInterval = null;
+  let lrStarted = false;
+
+  function triggerRedBlink(msg) {
+    const overlay = document.createElement('div');
+    overlay.className = 'part-blink-overlay';
+    document.body.appendChild(overlay);
+    setTimeout(() => overlay.remove(), 1900);
+
+    const lbl = document.getElementById('lr-timer-label');
+    if (lbl && msg) lbl.textContent = msg;
+  }
+
+  function updateLRDisplay() {
+    const mins = String(Math.floor(lrSeconds / 60)).padStart(2, '0');
+    const secs = String(lrSeconds % 60).padStart(2, '0');
+    const el = document.getElementById('lr-timer-display');
+    el.textContent = `${mins}:${secs}`;
+    el.style.color = lrSeconds <= 300 ? '#f87171' : '#38bdf8';
+  }
+
+  function setLRMode(mins, label) {
+    lrMinutes = mins;
+    lrLabel = label;
+    resetLRTimer();
+  }
+
+  function resetLRTimer() {
+    clearInterval(lrInterval);
+    lrInterval = null;
+    lrStarted = false;
+    lrSeconds = lrMinutes * 60;
+    document.getElementById('lr-timer-label').textContent = `⏱️ ${lrLabel} — Auto-start on typing:`;
+    updateLRDisplay();
+  }
+
+  function startLRTimer() {
+    if (lrStarted) return;
+    lrStarted = true;
+    document.getElementById('lr-timer-label').textContent = `⏱️ ${lrLabel} Running:`;
+    lrInterval = setInterval(() => {
+      if (lrSeconds > 0) {
+        lrSeconds--;
+        updateLRDisplay();
+
+        // Reading 60m mate part shift alerts (15m / 20m / 25m split)
+        if (lrMinutes === 60 && lrSeconds === 45 * 60) {
+          triggerRedBlink('🔴 15 min thai gai! Part 2 ma shift thav!');
+        } else if (lrMinutes === 60 && lrSeconds === 25 * 60) {
+          triggerRedBlink('🔴 35 min thai gai! Part 3 (Last) ma shift thav!');
+        }
+      } else {
+        clearInterval(lrInterval);
+        lrInterval = null;
+        const submitBtn = Array.from(document.querySelectorAll('button'))
+          .find(b => b.textContent.toLowerCase().includes('submit') || b.textContent.toLowerCase().includes('check'));
+        if (submitBtn) submitBtn.click();
+        alert(`Time's up for ${lrLabel}!`);
+      }
+    }, 1000);
+  }
+
+  document.addEventListener('input', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+      if (!lrStarted && e.target.value.trim().length > 0) {
+        startLRTimer();
+      }
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn && (btn.textContent.toLowerCase().includes('submit') || btn.textContent.toLowerCase().includes('check'))) {
+      if (lrInterval) {
+        clearInterval(lrInterval);
+        lrInterval = null;
+      }
+      const lbl = document.getElementById('lr-timer-label');
+      if (lbl) lbl.textContent = '✅ Submitted (Stopped):';
+    }
+  });
+</script>
   <!-- Main Responsive Container -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
     <div class="flex flex-col lg:flex-row gap-6 items-start">

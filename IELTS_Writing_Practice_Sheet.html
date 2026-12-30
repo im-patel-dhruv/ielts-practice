@@ -66,6 +66,17 @@
   let timerSeconds = 40 * 60;
   let timerInterval = null;
   let timerStarted = false;
+    document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn && btn.textContent.toLowerCase().includes('submit')) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      const lbl = document.getElementById('timer-label');
+      if (lbl) lbl.textContent = '✅ Submitted (Stopped):';
+    }
+  });
 
   function getSelectedTaskMinutes() {
     const selects = document.querySelectorAll('select');

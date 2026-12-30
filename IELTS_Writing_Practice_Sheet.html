@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Writing Practice Sheet — Task 1 &amp; Task 2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- jsPDF for clean client-side PDF export -->
+  <script src="jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    /* Wavy red underline for flagged spelling/grammar errors */
+    .spell-error {
+      text-decoration: underline wavy #ef4444;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      background-color: #fef2f2;
+      border-radius: 3px;
+      padding: 0 2px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .spell-error:hover {
+      background-color: #fee2e2;
+    }
+    /* Clean textarea scrollbar */
+    #essay-input::-webkit-scrollbar {
+      width: 8px;
+    }
+    #essay-input::-webkit-scrollbar-track {
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+    #essay-input::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    #essay-input::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
+
+  <!-- Main Responsive Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- LEFT / MAIN: Writing Card -->
+      <main class="w-full lg:flex-1 bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-8">
+        <!-- Header -->
+        <header class="border-b border-slate-200 pb-5 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                IELTS Writing Sheet
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Task 1 &amp; Task 2 Practice &bull; Auto-correct disabled while typing
+              </p>
+            </div>
+            <!-- Dynamic Task Badge -->
+            <div id="task-badge" class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+              Task 1 &bull; Min 150 Words
+            </div>
+          </div>
+
+          <!-- 4-Column Metadata Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="candidate-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Candidate Name
+              </label>
+              <input
+                type="text"
+                id="candidate-name"
+                placeholder="Enter your name"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="task-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Task
+              </label>
+              <select
+                id="task-select"
+                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition cursor-pointer"
+              >
+                <option value="Task 1" data-target="150">Task 1 (150 words)</option>
+                <option value="Task 2" data-target="250">Task 2 (250 words)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="test-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Test <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="test-select"
+                required
+                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition cursor-pointer"
+              >
+                <option value="">-- Select Test --</option>
+                <option value="Test 1">Test 1</option>
+                <option value="Test 2">Test 2</option>
+                <option value="Test 3">Test 3</option>
+                <option value="Test 4">Test 4</option>
+              </select>
+              <p id="test-error" class="hidden mt-1 text-xs font-medium text-red-600">
+                Please select a test before submitting.
+              </p>
+            </div>
+
+            <div>
+              <label for="test-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Test Date
+              </label>
+              <input
+                type="date"
+                id="test-date"
+                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+              />
+            </div>
+          </div>
+        </header>
+
+        <!-- Writing Textarea -->
+        <div>
+          <textarea
+            id="essay-input"
+            rows="16"
+            placeholder="Start typing your IELTS Writing response here..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 p-4 sm:p-5 text-[15px] leading-relaxed text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition resize-y min-h-[340px]"
+          ></textarea>
+
+          <!-- Lower Live Counter Bar (Word Count Left | Countdown Right) -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+              <span>Words:</span>
+              <span id="word-count" class="inline-flex items-center justify-center min-w-[2.2rem] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-900 font-bold">0</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-sm font-semibold">
+              <span id="countdown-label" class="text-slate-600">Remaining:</span>
+              <span id="word-countdown" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 font-bold">150</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spell-Check Review Panel (Shown after Submit & Check Spelling) -->
+        <section id="review-section" class="hidden mt-6 pt-6 border-t border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-base font-bold text-slate-900">Spell-Check Review</h2>
+              <span id="error-count-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+                0 Flagged
+              </span>
+              <span id="check-source-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                Checked
+              </span>
+            </div>
+            <button
+              id="btn-close-review"
+              type="button"
+              class="self-start sm:self-auto text-xs font-semibold text-slate-500 hover:text-slate-800 underline underline-offset-2 cursor-pointer"
+            >
+              Hide Review
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-500 mb-3">
+            Click any <span class="underline decoration-wavy decoration-red-500 text-red-600 font-medium">red underlined word</span> below to view suggested corrections.
+          </p>
+
+          <!-- Highlighted Essay Preview -->
+          <div
+            id="review-content"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 text-[15px] leading-relaxed text-slate-900 whitespace-pre-wrap break-words min-h-[120px]"
+          ></div>
+
+          <!-- Suggestion Popover / Bar -->
+          <div id="suggestion-box" class="hidden mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-semibold">Word:</span>
+                <span id="sugg-word" class="font-bold text-red-600 mx-1"></span>
+                <span id="sugg-message" class="text-xs text-amber-800 block sm:inline mt-0.5 sm:mt-0"></span>
+              </div>
+              <div id="sugg-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card Footer -->
+        <footer class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+          <span>IELTS Writing Practice Sheet</span>
+          <span id="footer-target">Target: 150 words</span>
+        </footer>
+      </main>
+
+      <!-- RIGHT: Sticky Control Panel -->
+      <aside class="w-full lg:w-72 lg:sticky lg:top-6 flex flex-col gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+          <!-- Mini Progress -->
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Progress</span>
+            <span id="sidebar-progress-text" class="text-sm font-bold text-slate-900">0 / 150</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-5">
+            <div id="progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-200" style="width: 0%;"></div>
+          </div>
+
+          <!-- Primary Submit & Check Spelling + Clear -->
+          <div class="flex flex-col gap-2.5 mb-5">
+            <button
+              id="btn-submit-check"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg id="check-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+              <svg id="check-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span>Submit &amp; Check Spelling</span>
+            </button>
+
+            <button
+              id="btn-clear"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-100 hover:border-red-300 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+              Clear
+            </button>
+          </div>
+
+          <hr class="border-slate-200 mb-5" />
+
+          <!-- Download Options -->
+          <div class="flex flex-col gap-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Export Options</p>
+
+            <button
+              id="btn-download-pdf"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Download PDF
+            </button>
+
+            <button
+              id="btn-download-jpg"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-900 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              Download JPG
+            </button>
+
+            <button
+              id="btn-download-txt"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Download TXT
+            </button>
+          </div>
+        </div>
+
+        <!-- Tip Card -->
+        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl px-4 py-3 text-xs text-blue-800 leading-relaxed">
+          <strong>Tip:</strong> Spellcheck stays off while you write. Click <strong>Submit &amp; Check Spelling</strong> to underline misspelled words in red, then export to <strong>PDF, JPG, or TXT</strong>.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification (supports Undo action) -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"
+  >
+    <span id="toast-msg"></span>
+    <button
+      id="toast-undo"
+      type="button"
+      class="hidden px-2 py-0.5 rounded bg-blue-500 hover:bg-blue-400 text-white text-xs font-semibold cursor-pointer"
+    >
+      Undo
+    </button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // DOM References
+      const candidateNameInput = document.getElementById('candidate-name');
+      const taskSelect = document.getElementById('task-select');
+      const taskBadge = document.getElementById('task-badge');
+      const testSelect = document.getElementById('test-select');
+      const testErrorEl = document.getElementById('test-error');
+      const testDateInput = document.getElementById('test-date');
+      const essayInput = document.getElementById('essay-input');
+      const wordCountEl = document.getElementById('word-count');
+      const countdownLabelEl = document.getElementById('countdown-label');
+      const wordCountdownEl = document.getElementById('word-countdown');
+      const sidebarProgressTextEl = document.getElementById('sidebar-progress-text');
+      const progressBarEl = document.getElementById('progress-bar');
+      const footerTargetEl = document.getElementById('footer-target');
+
+      const reviewSection = document.getElementById('review-section');
+      const reviewContent = document.getElementById('review-content');
+      const errorCountBadge = document.getElementById('error-count-badge');
+      const checkSourceBadge = document.getElementById('check-source-badge');
+      const suggestionBox = document.getElementById('suggestion-box');
+      const suggWordEl = document.getElementById('sugg-word');
+      const suggMessageEl = document.getElementById('sugg-message');
+      const suggButtonsEl = document.getElementById('sugg-buttons');
+
+      const checkSpinner = document.getElementById('check-spinner');
+      const checkIcon = document.getElementById('check-icon');
+      const toastEl = document.getElementById('toast');
+      const toastMsgEl = document.getElementById('toast-msg');
+      const toastUndoBtn = document.getElementById('toast-undo');
+
+      // State
+      let lastClearedText = '';
+      let toastTimer = null;
+      // Flagged errors from last spell-check: [{ offset, length, word, message, replacements }]
+      let currentErrors = [];
+      let hasChecked = false;
+
+      // Default date to today
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      testDateInput.value = `${yyyy}-${mm}-${dd}`;
+
+      // Built-in fallback dictionary of common IELTS spelling mistakes
+      const FALLBACK_MISTAKES = {
+        teh: ['the'], recieve: ['receive'], beleive: ['believe'], occured: ['occurred'],
+        occuring: ['occurring'], untill: ['until'], wich: ['which'], becuase: ['because'],
+        beacuse: ['because'], goverment: ['government'], enviorment: ['environment'],
+        environment: null, enviroment: ['environment'], definately: ['definitely'],
+        seperate: ['separate'], accomodate: ['accommodate'], acheive: ['achieve'],
+        adress: ['address'], agressive: ['aggressive'], apparantly: ['apparently'],
+        arguement: ['argument'], begining: ['beginning'], busness: ['business'],
+        calender: ['calendar'], catagory: ['category'], comittee: ['committee'],
+        completly: ['completely'], concious: ['conscious'], diferent: ['different'],
+        diffrent: ['different'], embarass: ['embarrass'], equipement: ['equipment'],
+        existance: ['existence'], experince: ['experience'], familar: ['familiar'],
+        finaly: ['finally'], foriegn: ['foreign'], fourty: ['forty'], freind: ['friend'],
+        futher: ['further'], grammer: ['grammar'], guarentee: ['guarantee'],
+        happend: ['happened'], happyness: ['happiness'], heighth: ['height'],
+        immediatly: ['immediately'], independant: ['independent'], knowlege: ['knowledge'],
+        langauge: ['language'], languge: ['language'], liason: ['liaison'],
+        maintainance: ['maintenance'], millenium: ['millennium'], neccessary: ['necessary'],
+        necesary: ['necessary'], noticable: ['noticeable'], occasion: null,
+        ocassion: ['occasion'], oppertunity: ['opportunity'], oportunity: ['opportunity'],
+        persistant: ['persistent'], peice: ['piece'], posession: ['possession'],
+        prefered: ['preferred'], privelege: ['privilege'], publically: ['publicly'],
+        realy: ['really'], refered: ['referred'], religous: ['religious'],
+        rember: ['remember'], responsibilty: ['responsibility'], rythm: ['rhythm'],
+        sence: ['sense'], sucess: ['success'], succesful: ['successful'],
+        surprize: ['surprise'], technolgy: ['technology'], thier: ['their'],
+        tommorow: ['tomorrow'], truely: ['truly'], unforseen: ['unforeseen'],
+        untill: ['until'], usally: ['usually'], writting: ['writing'],
+        writen: ['written'], dont: ["don't"], cant: ["can't"], wont: ["won't"],
+        im: ["I'm"], ive: ["I've"], doesnt: ["doesn't"], didnt: ["didn't"]
+      };
+
+      // Non-blocking toast with optional Undo
+      function showToast(message, showUndo = false) {
+        toastMsgEl.textContent = message;
+        toastEl.classList.remove('hidden');
+        toastEl.classList.add('flex');
+        if (showUndo) {
+          toastUndoBtn.classList.remove('hidden');
+        } else {
+          toastUndoBtn.classList.add('hidden');
+        }
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+          toastEl.classList.remove('flex');
+        }, showUndo ? 4500 : 2800);
+      }
+
+      toastUndoBtn.addEventListener('click', () => {
+        if (lastClearedText !== '') {
+          essayInput.value = lastClearedText;
+          lastClearedText = '';
+          updateWordStats();
+          essayInput.focus();
+          toastEl.classList.add('hidden');
+          toastEl.classList.remove('flex');
+        }
+      });
+
+      function getTargetWords() {
+        const selected = taskSelect.options[taskSelect.selectedIndex];
+        return parseInt(selected.getAttribute('data-target') || '150', 10);
+      }
+
+      function countWords(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return 0;
+        return trimmed.split(/\s+/).filter(Boolean).length;
+      }
+
+      // Live Word Count + Countdown (150->0 or 250->0)
+      function updateWordStats() {
+        const words = countWords(essayInput.value);
+        const target = getTargetWords();
+        const remaining = target - words;
+
+        wordCountEl.textContent = words;
+        sidebarProgressTextEl.textContent = `${words} / ${target}`;
+        footerTargetEl.textContent = `Target: ${target} words`;
+
+        const pct = Math.min(100, Math.round((words / target) * 100));
+        progressBarEl.style.width = `${pct}%`;
+
+        if (remaining <= 0) {
+          countdownLabelEl.textContent = 'Status:';
+          wordCountdownEl.textContent = 'Target Reached!';
+          wordCountdownEl.className = 'inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold';
+          progressBarEl.className = 'h-full bg-emerald-500 rounded-full transition-all duration-200';
+        } else {
+          countdownLabelEl.textContent = 'Remaining:';
+          wordCountdownEl.textContent = remaining;
+          wordCountdownEl.className = 'inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 font-bold';
+          progressBarEl.className = 'h-full bg-blue-600 rounded-full transition-all duration-200';
+        }
+      }
+
+      // Task change updates badge & countdown target
+      taskSelect.addEventListener('change', () => {
+        const target = getTargetWords();
+        taskBadge.textContent = `${taskSelect.value} • Min ${target} Words`;
+        updateWordStats();
+      });
+
+      essayInput.addEventListener('input', () => {
+        updateWordStats();
+        if (hasChecked) {
+          // Clear outdated error offsets when user edits text
+          currentErrors = [];
+          hasChecked = false;
+        }
+      });
+
+      // Clear TEST validation error on select
+      testSelect.addEventListener('change', () => {
+        if (testSelect.value !== '') {
+          testSelect.classList.remove('border-red-500', 'ring-2', 'ring-red-100', 'bg-red-50');
+          testSelect.classList.add('border-slate-300', 'bg-slate-50');
+          testErrorEl.classList.add('hidden');
+        }
+      });
+
+      function validateTestSelection() {
+        if (!testSelect.value) {
+          testSelect.classList.remove('border-slate-300', 'bg-slate-50');
+          testSelect.classList.add('border-red-500', 'ring-2', 'ring-red-100', 'bg-red-50');
+          testErrorEl.classList.remove('hidden');
+          testSelect.focus();
+          testSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('Please select a test before submitting.');
+          return false;
+        }
+        return true;
+      }
+
+      // Clear button with Undo toast
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        if (!essayInput.value) {
+          showToast('Writing box is already empty.');
+          return;
+        }
+        lastClearedText = essayInput.value;
+        essayInput.value = '';
+        currentErrors = [];
+        hasChecked = false;
+        reviewSection.classList.add('hidden');
+        suggestionBox.classList.add('hidden');
+        updateWordStats();
+        essayInput.focus();
+        showToast('Essay cleared.', true);
+      });
+
+      document.getElementById('btn-close-review').addEventListener('click', () => {
+        reviewSection.classList.add('hidden');
+      });
+
+      // Fallback local spell-checker if offline or API fails
+      function runFallbackSpellCheck(text) {
+        const errors = [];
+        const wordRegex = /[A-Za-z']+/g;
+        let match;
+        while ((match = wordRegex.exec(text)) !== null) {
+          const raw = match[0];
+          const lower = raw.toLowerCase();
+          if (Object.prototype.hasOwnProperty.call(FALLBACK_MISTAKES, lower) && FALLBACK_MISTAKES[lower]) {
+            errors.push({
+              offset: match.index,
+              length: raw.length,
+              word: raw,
+              message: 'Possible spelling mistake (offline check).',
+              replacements: FALLBACK_MISTAKES[lower]
+            });
+          }
+        }
+        return errors;
+      }
+
+      // Call LanguageTool public API with automatic fallback
+      async function checkSpelling(text) {
+        try {
+          const body = new URLSearchParams({
+            text: text,
+            language: 'en-US'
+          });
+          const res = await fetch('https://api.languagetool.org/v2/check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+          });
+          if (!res.ok) throw new Error('API response error');
+          const data = await res.json();
+          const errors = (data.matches || []).map((m) => ({
+            offset: m.offset,
+            length: m.length,
+            word: text.slice(m.offset, m.offset + m.length),
+            message: m.message || 'Possible spelling or grammar issue.',
+            replacements: (m.replacements || []).slice(0, 4).map((r) => r.value)
+          }));
+          return { errors, source: 'LanguageTool API' };
+        } catch (err) {
+          console.warn('LanguageTool API unavailable, using fallback check:', err);
+          return { errors: runFallbackSpellCheck(text), source: 'Offline Check' };
+        }
+      }
+
+      // Render highlighted essay review with wavy red underlines
+      function renderReview(text, errors, source) {
+        reviewSection.classList.remove('hidden');
+        suggestionBox.classList.add('hidden');
+        reviewContent.innerHTML = '';
+
+        errorCountBadge.textContent = `${errors.length} Flagged`;
+        if (errors.length === 0) {
+          errorCountBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          errorCountBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        }
+        checkSourceBadge.textContent = source;
+
+        const sorted = [...errors].sort((a, b) => a.offset - b.offset);
+        let cursor = 0;
+
+        for (const err of sorted) {
+          if (err.offset < cursor) continue; // skip overlapping spans
+          if (err.offset > cursor) {
+            reviewContent.appendChild(document.createTextNode(text.slice(cursor, err.offset)));
+          }
+          const span = document.createElement('span');
+          span.className = 'spell-error';
+          span.textContent = text.slice(err.offset, err.offset + err.length);
+          span.title = err.replacements.length
+            ? `Suggestions: ${err.replacements.join(', ')}`
+            : err.message;
+          span.addEventListener('click', () => showSuggestion(err));
+          reviewContent.appendChild(span);
+          cursor = err.offset + err.length;
+        }
+        if (cursor < text.length) {
+          reviewContent.appendChild(document.createTextNode(text.slice(cursor)));
+        }
+
+        reviewSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // Display clickable correction suggestions
+      function showSuggestion(err) {
+        suggestionBox.classList.remove('hidden');
+        suggWordEl.textContent = err.word;
+        suggMessageEl.textContent = err.message;
+        suggButtonsEl.innerHTML = '';
+
+        if (!err.replacements || err.replacements.length === 0) {
+          const none = document.createElement('span');
+          none.className = 'text-xs italic text-amber-700';
+          none.textContent = 'No suggestions available';
+          suggButtonsEl.appendChild(none);
+          return;
+        }
+
+        for (const rep of err.replacements) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition cursor-pointer';
+          btn.textContent = rep;
+          btn.addEventListener('click', () => {
+            const current = essayInput.value;
+            essayInput.value = current.slice(0, err.offset) + rep + current.slice(err.offset + err.length);
+            updateWordStats();
+            // Re-run review immediately so offsets stay synced
+            document.getElementById('btn-submit-check').click();
+          });
+          suggButtonsEl.appendChild(btn);
+        }
+      }
+
+      // Submit & Check Spelling handler
+      document.getElementById('btn-submit-check').addEventListener('click', async () => {
+        if (!validateTestSelection()) return;
+        const text = essayInput.value;
+        if (!text.trim()) {
+          showToast('Please write something before checking spelling.');
+          essayInput.focus();
+          return;
+        }
+
+        checkSpinner.classList.remove('hidden');
+        checkIcon.classList.add('hidden');
+        const btn = document.getElementById('btn-submit-check');
+        btn.disabled = true;
+
+        const { errors, source } = await checkSpelling(text);
+        currentErrors = errors;
+        hasChecked = true;
+        renderReview(text, errors, source);
+
+        checkSpinner.classList.add('hidden');
+        checkIcon.classList.remove('hidden');
+        btn.disabled = false;
+        showToast(errors.length ? `Found ${errors.length} flagged word(s).` : 'Great job! No spelling errors found.');
+      });
+
+      // Filename helper: IELTS_Writing_{Task}_{Test}_{Name}_{Date}.{ext}
+      function getFileName(ext) {
+        const taskPart = taskSelect.value.replace(/\s+/g, '');
+        const testPart = (testSelect.value || 'Test').replace(/\s+/g, '');
+        const namePart = (candidateNameInput.value.trim() || 'Candidate').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const datePart = testDateInput.value || 'date';
+        return `IELTS_Writing_${taskPart}_${testPart}_${namePart}_${datePart}.${ext}`;
+      }
+
+      // Helper: draw rounded rect
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      // Native HTML5 Canvas 2D A4 Export (returns array of A4 canvases to support long essays)
+      async function renderWritingCanvases() {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const scale = 2;
+        const W = 794;
+        const H = 1123;
+        const PAD = 38;
+        const FONT = "'Inter', Arial, Helvetica, sans-serif";
+
+        const rawName = candidateNameInput.value.trim() || '—';
+        const taskStr = taskSelect.value;
+        const target = getTargetWords();
+        const testStr = testSelect.value || '—';
+        const dateStr = testDateInput.value || '—';
+        const text = essayInput.value || '';
+        const words = countWords(text);
+
+        // Build error lookup by character index
+        const errMask = new Array(text.length).fill(false);
+        for (const e of currentErrors) {
+          for (let i = e.offset; i < Math.min(text.length, e.offset + e.length); i++) {
+            errMask[i] = true;
+          }
+        }
+
+        // Tokenize text into wrapped lines preserving char indices & error flags
+        const measureCanvas = document.createElement('canvas');
+        const mCtx = measureCanvas.getContext('2d');
+        const bodyFontSize = 13.5;
+        const lineHeight = 23;
+        mCtx.font = `400 ${bodyFontSize}px ${FONT}`;
+        const maxTextW = W - PAD * 2 - 28;
+
+        const lines = [];
+        let idx = 0;
+        const paragraphs = text.split('\n');
+
+        for (let p = 0; p < paragraphs.length; p++) {
+          const para = paragraphs[p];
+          if (para.length === 0) {
+            lines.push({ tokens: [] });
+            idx += 1; // newline
+            continue;
+          }
+
+          // Split paragraph into words + spaces with original character offsets
+          const tokenRegex = /(\S+|\s+)/g;
+          let tokMatch;
+          let currentLine = [];
+          let currentW = 0;
+
+          while ((tokMatch = tokenRegex.exec(para)) !== null) {
+            const tokStr = tokMatch[0];
+            const tokStart = idx + tokMatch.index;
+            let isErr = false;
+            for (let k = tokStart; k < tokStart + tokStr.length; k++) {
+              if (errMask[k]) { isErr = true; break; }
+            }
+            const tokW = mCtx.measureText(tokStr).width;
+
+            if (currentW + tokW > maxTextW && currentLine.length > 0 && tokStr.trim() !== '') {
+              lines.push({ tokens: currentLine });
+              currentLine = [];
+              currentW = 0;
+              // Skip leading whitespace on wrapped line
+              if (tokStr.trim() === '') continue;
+            }
+            currentLine.push({ text: tokStr, w: tokW, isErr });
+            currentW += tokW;
+          }
+          if (currentLine.length > 0) {
+            lines.push({ tokens: currentLine });
+          }
+          idx += para.length + 1;
+        }
+
+        // Paginate lines across A4 pages
+        const headerBottomY = 175;
+        const footerTopY = H - PAD - 32;
+        const linesPerFirstPage = Math.max(1, Math.floor((footerTopY - headerBottomY - 24) / lineHeight));
+        const linesPerNextPage = Math.max(1, Math.floor((footerTopY - PAD - 40) / lineHeight));
+
+        const pages = [];
+        let lineCursor = 0;
+        while (lineCursor < lines.length || pages.length === 0) {
+          const cap = pages.length === 0 ? linesPerFirstPage : linesPerNextPage;
+          pages.push(lines.slice(lineCursor, lineCursor + cap));
+          lineCursor += cap;
+        }
+
+        const canvases = [];
+        for (let pIdx = 0; pIdx < pages.length; pIdx++) {
+          const canvas = document.createElement('canvas');
+          canvas.width = W * scale;
+          canvas.height = H * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+
+          let y = PAD;
+
+          if (pIdx === 0) {
+            // Title Header
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `700 23px ${FONT}`;
+            ctx.fillText('IELTS Writing Sheet', PAD, y);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = `400 12px ${FONT}`;
+            ctx.fillText(`${taskStr} Practice • Target: ${target} words`, PAD, y + 29);
+
+            // Badge
+            const badgeStr = `${taskStr} • ${words} Words`;
+            ctx.font = `600 11.5px ${FONT}`;
+            const bw = Math.max(125, ctx.measureText(badgeStr).width + 26);
+            const bx = W - PAD - bw;
+            drawRoundRect(ctx, bx, y + 8, bw, 28, 14);
+            ctx.fillStyle = '#eff6ff';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#bfdbfe';
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#1d4ed8';
+            ctx.fillText(badgeStr, bx + bw / 2, y + 22);
+
+            y += 54;
+            ctx.beginPath();
+            ctx.moveTo(PAD, y);
+            ctx.lineTo(W - PAD, y);
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.stroke();
+
+            // 4-Card Metadata Row
+            y += 14;
+            const contentW = W - PAD * 2;
+            const gap = 10;
+            const nameW = Math.round(contentW * 0.38);
+            const taskW = Math.round(contentW * 0.19);
+            const testW = Math.round(contentW * 0.19);
+            const dateW = contentW - nameW - taskW - testW - gap * 3;
+            const cards = [
+              { label: 'CANDIDATE NAME', value: rawName, x: PAD, w: nameW },
+              { label: 'TASK', value: taskStr, x: PAD + nameW + gap, w: taskW },
+              { label: 'TEST', value: testStr, x: PAD + nameW + gap + taskW + gap, w: testW },
+              { label: 'TEST DATE', value: dateStr, x: PAD + nameW + gap + taskW + gap + testW + gap, w: dateW }
+            ];
+
+            for (const c of cards) {
+              drawRoundRect(ctx, c.x, y, c.w, 50, 8);
+              ctx.fillStyle = '#f8fafc';
+              ctx.fill();
+              ctx.lineWidth = 1;
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.stroke();
+
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#64748b';
+              ctx.font = `600 9px ${FONT}`;
+              ctx.fillText(c.label, c.x + 11, y + 16);
+
+              ctx.fillStyle = '#0f172a';
+              ctx.font = `600 12.5px ${FONT}`;
+              ctx.fillText(c.value, c.x + 11, y + 34, c.w - 22);
+            }
+
+            y = headerBottomY;
+          } else {
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#64748b';
+            ctx.font = `600 11px ${FONT}`;
+            ctx.fillText(`IELTS Writing — ${taskStr} (${testStr}) — Continued`, PAD, y + 6);
+            y += 28;
+          }
+
+          // Essay Text Box
+          const boxH = footerTopY - y - 10;
+          drawRoundRect(ctx, PAD, y, W - PAD * 2, boxH, 10);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.stroke();
+
+          // Render Lines + Red Underlines for flagged words
+          ctx.font = `400 ${bodyFontSize}px ${FONT}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          let ly = y + 20;
+
+          for (const line of pages[pIdx]) {
+            let lx = PAD + 14;
+            for (const tok of line.tokens) {
+              ctx.fillStyle = '#0f172a';
+              ctx.fillText(tok.text, lx, ly);
+
+              if (tok.isErr && tok.text.trim() !== '') {
+                ctx.beginPath();
+                const underlineY = ly + 9;
+                ctx.moveTo(lx, underlineY);
+                ctx.lineTo(lx + tok.w, underlineY);
+                ctx.lineWidth = 1.6;
+                ctx.strokeStyle = '#ef4444';
+                ctx.stroke();
+              }
+              lx += tok.w;
+            }
+            ly += lineHeight;
+          }
+
+          // Footer
+          ctx.beginPath();
+          ctx.moveTo(PAD, H - PAD - 22);
+          ctx.lineTo(W - PAD, H - PAD - 22);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#64748b';
+          ctx.font = `400 11px ${FONT}`;
+          ctx.fillText(
+            hasChecked ? `Spell-check flags: ${currentErrors.length} | Page ${pIdx + 1} of ${pages.length}` : `Page ${pIdx + 1} of ${pages.length}`,
+            PAD,
+            H - PAD - 8
+          );
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `600 11px ${FONT}`;
+          ctx.fillText(`Words: ${words} / ${target}`, W - PAD, H - PAD - 8);
+
+          canvases.push(canvas);
+        }
+
+        return canvases;
+      }
+
+      // Download PDF
+      document.getElementById('btn-download-pdf').addEventListener('click', async () => {
+        if (!validateTestSelection()) return;
+        try {
+          showToast('Generating PDF...');
+          const canvases = await renderWritingCanvases();
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pw = pdf.internal.pageSize.getWidth();
+          const ph = pdf.internal.pageSize.getHeight();
+
+          canvases.forEach((canvas, idx) => {
+            if (idx > 0) pdf.addPage();
+            const imgData = canvas.toDataURL('image/jpeg', 0.96);
+            pdf.addImage(imgData, 'JPEG', 0, 0, pw, ph);
+          });
+
+          pdf.save(getFileName('pdf'));
+          showToast('PDF downloaded successfully!');
+        } catch (err) {
+          console.error('PDF export error:', err);
+          showToast('Could not generate PDF. Please try again.');
+        }
+      });
+
+      // Download JPG (exports first page cleanly, or stacks pages vertically if multi-page)
+      document.getElementById('btn-download-jpg').addEventListener('click', async () => {
+        if (!validateTestSelection()) return;
+        try {
+          showToast('Generating JPG...');
+          const canvases = await renderWritingCanvases();
+          let outCanvas = canvases[0];
+
+          if (canvases.length > 1) {
+            outCanvas = document.createElement('canvas');
+            outCanvas.width = canvases[0].width;
+            outCanvas.height = canvases.reduce((sum, c) => sum + c.height, 0);
+            const oCtx = outCanvas.getContext('2d');
+            let offsetY = 0;
+            for (const c of canvases) {
+              oCtx.drawImage(c, 0, offsetY);
+              offsetY += c.height;
+            }
+          }
+
+          const link = document.createElement('a');
+          link.download = getFileName('jpg');
+          link.href = outCanvas.toDataURL('image/jpeg', 0.95);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('JPG downloaded successfully!');
+        } catch (err) {
+          console.error('JPG export error:', err);
+          showToast('Could not generate JPG. Please try again.');
+        }
+      });
+
+      // Download TXT
+      document.getElementById('btn-download-txt').addEventListener('click', () => {
+        if (!validateTestSelection()) return;
+        const name = candidateNameInput.value.trim() || '—';
+        const task = taskSelect.value;
+        const target = getTargetWords();
+        const test = testSelect.value;
+        const date = testDateInput.value || '—';
+        const text = essayInput.value;
+        const words = countWords(text);
+
+        const content = [
+          'IELTS Writing Practice Sheet',
+          '================================',
+          `Candidate Name : ${name}`,
+          `Task           : ${task} (Target: ${target} words)`,
+          `Test           : ${test}`,
+          `Test Date      : ${date}`,
+          `Word Count     : ${words}`,
+          hasChecked ? `Flagged Words  : ${currentErrors.length}` : '',
+          '================================',
+          '',
+          text,
+          ''
+        ].filter((line, i) => !(i === 7 && line === '')).join('\n');
+
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = getFileName('txt');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('TXT downloaded successfully!');
+      });
+
+      // Initialize counts
+      updateWordStats();
+    });
+  </script>
+</body>
+</html>

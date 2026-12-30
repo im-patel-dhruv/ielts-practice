@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Answer Sheet — Listening &amp; Reading Practice</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- jsPDF for clean client-side PDF export -->
+  <script src="jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .answer-row:focus-within {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #answer-sheet-ui {
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
+
+  <!-- Main Responsive Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- LEFT / MAIN: Interactive Answer Sheet -->
+      <main id="answer-sheet-ui" class="w-full lg:flex-1 bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-8">
+        <!-- Header -->
+        <header class="border-b border-slate-200 pb-5 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                IELTS Answer Sheet
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Listening &amp; Reading Practice &bull; Auto-correct disabled
+              </p>
+            </div>
+            <!-- Dynamic Module Badge -->
+            <div id="module-badge" class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+              Listening Module
+            </div>
+          </div>
+
+          <!-- 4-Column Candidate Info Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="candidate-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Candidate Name
+              </label>
+              <input
+                type="text"
+                id="candidate-name"
+                placeholder="Enter your name"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="module-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Module
+              </label>
+              <select
+                id="module-select"
+                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition cursor-pointer"
+              >
+                <option value="Listening">Listening</option>
+                <option value="Reading">Reading</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="test-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Test <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="test-select"
+                required
+                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition cursor-pointer"
+              >
+                <option value="">-- Select Test --</option>
+                <option value="Test 1">Test 1</option>
+                <option value="Test 2">Test 2</option>
+                <option value="Test 3">Test 3</option>
+                <option value="Test 4">Test 4</option>
+              </select>
+              <p id="test-error" class="hidden mt-1 text-xs font-medium text-red-600">
+                Please select a test before submitting.
+              </p>
+            </div>
+
+            <div>
+              <label for="test-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Test Date
+              </label>
+              <input
+                type="date"
+                id="test-date"
+                class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+              />
+            </div>
+          </div>
+        </header>
+
+        <!-- Questions 1–40 Two-Column Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
+          <div id="col-1" class="flex flex-col gap-2"></div>
+          <div id="col-2" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+          <span>IELTS Practice Sheet (Questions 1&ndash;40)</span>
+          <span id="footer-summary">Answered: 0 / 40</span>
+        </footer>
+      </main>
+
+      <!-- RIGHT: Sticky Control Panel -->
+      <aside class="no-print w-full lg:w-72 lg:sticky lg:top-6 flex flex-col gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+          <!-- Progress Counter & Bar -->
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Answered</span>
+            <span id="answered-count" class="text-lg font-bold text-slate-900">0 / 40</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-5">
+            <div id="progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-200" style="width: 0%;"></div>
+          </div>
+
+          <!-- Last Active Field Indicator -->
+          <div class="mb-5 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-600 flex items-center justify-between">
+            <span>Last Active Field:</span>
+            <span id="last-active-label" class="font-semibold text-blue-700">None</span>
+          </div>
+
+          <!-- Clear & Clear All Buttons -->
+          <div class="flex flex-col gap-2.5 mb-5">
+            <button
+              id="btn-clear-last"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/>
+              </svg>
+              Clear
+            </button>
+
+            <button
+              id="btn-clear-all"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-100 hover:border-red-300 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+              Clear All
+            </button>
+          </div>
+
+          <hr class="border-slate-200 mb-5" />
+
+          <!-- Submit & Export Buttons -->
+          <div class="flex flex-col gap-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Submit &amp; Export</p>
+            <button
+              id="btn-download-pdf"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Submit &amp; Download PDF
+            </button>
+
+            <button
+              id="btn-download-jpg"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-800 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-900 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              Submit &amp; Download JPG
+            </button>
+          </div>
+        </div>
+
+        <!-- Tip Card -->
+        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl px-4 py-3 text-xs text-blue-800 leading-relaxed">
+          <strong>Tip:</strong> Press <kbd class="px-1.5 py-0.5 rounded bg-white border border-blue-200 font-semibold text-[11px]">Enter</kbd> to jump straight to the next question. Exports use a native Canvas 2D A4 renderer so every answer sits dead-center with zero clipping.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification -->
+  <div
+    id="toast"
+    class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"
+  ></div>
+
+  <!-- Inline Confirmation Modal for Clear All -->
+  <div
+    id="confirm-modal"
+    class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"
+  >
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-sm w-full p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-1.5">Clear All Answers?</h2>
+      <p class="text-sm text-slate-600 mb-5">
+        This will erase all 40 answers from your sheet. Are you sure you want to continue?
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button
+          id="modal-cancel"
+          type="button"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="modal-confirm"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-red-600 text-sm font-semibold text-white hover:bg-red-700 transition cursor-pointer"
+        >
+          Yes, Clear All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const TOTAL_QUESTIONS = 40;
+      const inputs = [];
+      let lastEditedIndex = null;
+      let toastTimer = null;
+
+      // DOM References
+      const col1 = document.getElementById('col-1');
+      const col2 = document.getElementById('col-2');
+      const answeredCountEl = document.getElementById('answered-count');
+      const footerSummaryEl = document.getElementById('footer-summary');
+      const progressBarEl = document.getElementById('progress-bar');
+      const lastActiveLabelEl = document.getElementById('last-active-label');
+      const candidateNameInput = document.getElementById('candidate-name');
+      const moduleSelect = document.getElementById('module-select');
+      const moduleBadge = document.getElementById('module-badge');
+      const testSelect = document.getElementById('test-select');
+      const testErrorEl = document.getElementById('test-error');
+      const testDateInput = document.getElementById('test-date');
+      const toastEl = document.getElementById('toast');
+      const confirmModal = document.getElementById('confirm-modal');
+
+      // Default Test Date to today
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      testDateInput.value = `${yyyy}-${mm}-${dd}`;
+
+      // Non-blocking toast helper
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 2500);
+      }
+
+      // Count answered inputs
+      function getAnsweredCount() {
+        let count = 0;
+        for (const inp of inputs) {
+          if (inp.value.trim() !== '') count++;
+        }
+        return count;
+      }
+
+      // Update live counters and progress bar
+      function updateStats() {
+        const count = getAnsweredCount();
+        answeredCountEl.textContent = `${count} / ${TOTAL_QUESTIONS}`;
+        footerSummaryEl.textContent = `Answered: ${count} / ${TOTAL_QUESTIONS}`;
+        progressBarEl.style.width = `${(count / TOTAL_QUESTIONS) * 100}%`;
+      }
+
+      // Track last active/edited question
+      function setLastActive(index) {
+        lastEditedIndex = index;
+        lastActiveLabelEl.textContent = index !== null ? `Q${index + 1}` : 'None';
+      }
+
+      // Generate all 40 question rows immediately (Q1–Q20 left, Q21–Q40 right)
+      for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+        const idx = i - 1;
+        const row = document.createElement('div');
+        row.className = 'answer-row flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 transition';
+
+        const num = document.createElement('label');
+        num.htmlFor = `q${i}`;
+        num.className = 'w-7 text-right text-sm font-semibold text-slate-500 select-none shrink-0';
+        num.textContent = i;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = `q${i}`;
+        input.name = `q${i}`;
+        input.setAttribute('data-q', String(i));
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocorrect', 'off');
+        input.setAttribute('autocapitalize', 'off');
+        input.setAttribute('spellcheck', 'false');
+        input.className = 'w-full rounded-md border border-slate-200 bg-slate-50/60 px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none transition';
+
+        input.addEventListener('focus', () => setLastActive(idx));
+        input.addEventListener('input', () => {
+          setLastActive(idx);
+          updateStats();
+        });
+
+        // Pressing Enter jumps smoothly to the next question
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (idx + 1 < TOTAL_QUESTIONS) {
+              inputs[idx + 1].focus();
+            } else {
+              input.blur();
+            }
+          }
+        });
+
+        row.appendChild(num);
+        row.appendChild(input);
+        inputs.push(input);
+
+        if (i <= 20) {
+          col1.appendChild(row);
+        } else {
+          col2.appendChild(row);
+        }
+      }
+
+      // Dynamic Module Badge
+      moduleSelect.addEventListener('change', () => {
+        const mod = moduleSelect.value;
+        moduleBadge.textContent = `${mod} Module`;
+        if (mod === 'Reading') {
+          moduleBadge.className = 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          moduleBadge.className = 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+        }
+      });
+
+      // Clear TEST validation error when user selects an option
+      testSelect.addEventListener('change', () => {
+        if (testSelect.value !== '') {
+          testSelect.classList.remove('border-red-500', 'ring-2', 'ring-red-100', 'bg-red-50');
+          testSelect.classList.add('border-slate-300', 'bg-slate-50');
+          testErrorEl.classList.add('hidden');
+        }
+      });
+
+      // Mandatory TEST validation before submit/export
+      function validateTestSelection() {
+        if (!testSelect.value) {
+          testSelect.classList.remove('border-slate-300', 'bg-slate-50');
+          testSelect.classList.add('border-red-500', 'ring-2', 'ring-red-100', 'bg-red-50');
+          testErrorEl.classList.remove('hidden');
+          testSelect.focus();
+          testSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('Please select a test before submitting.');
+          return false;
+        }
+        return true;
+      }
+
+      // Clear ONLY the last active/edited question
+      document.getElementById('btn-clear-last').addEventListener('click', () => {
+        let targetIdx = lastEditedIndex;
+        if (targetIdx === null || inputs[targetIdx].value.trim() === '') {
+          targetIdx = -1;
+          for (let i = TOTAL_QUESTIONS - 1; i >= 0; i--) {
+            if (inputs[i].value.trim() !== '') {
+              targetIdx = i;
+              break;
+            }
+          }
+        }
+
+        if (targetIdx >= 0 && inputs[targetIdx].value !== '') {
+          inputs[targetIdx].value = '';
+          inputs[targetIdx].focus();
+          setLastActive(targetIdx);
+          updateStats();
+          showToast(`Cleared answer for Q${targetIdx + 1}`);
+        } else {
+          showToast('No answer to clear');
+        }
+      });
+
+      // Clear All modal handlers
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+
+      document.getElementById('modal-cancel').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+
+      document.getElementById('modal-confirm').addEventListener('click', () => {
+        for (const inp of inputs) inp.value = '';
+        setLastActive(null);
+        updateStats();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        showToast('All 40 answers cleared');
+      });
+
+      // Build clean filename: IELTS_{Module}_{Test}_{SanitizedCandidateName}_{Date}.{ext}
+      function getFileName(ext) {
+        const mod = moduleSelect.value;
+        const testPart = (testSelect.value || 'Test').replace(/\s+/g, '');
+        const sanitizedName = (candidateNameInput.value.trim() || 'Candidate').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const date = testDateInput.value || 'date';
+        return `IELTS_${mod}_${testPart}_${sanitizedName}_${date}.${ext}`;
+      }
+
+      // Draw rounded rectangle path helper
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      // Draw single-line text centered vertically, shrinking font if needed to fit maxWidth
+      function fillTextFit(ctx, text, x, y, maxWidth, baseSize, minSize, weight, family, color, align) {
+        let size = baseSize;
+        ctx.textAlign = align || 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        while (size > minSize) {
+          ctx.font = `${weight} ${size}px ${family}`;
+          if (ctx.measureText(text).width <= maxWidth) break;
+          size -= 0.5;
+        }
+        ctx.font = `${weight} ${size}px ${family}`;
+        ctx.fillText(text, x, y, maxWidth);
+      }
+
+      // Native HTML5 Canvas 2D A4 Export (1588px x 2246px, pure dead-center vertical alignment)
+      async function renderCleanExportCanvas() {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const scale = 2;
+        const W = 794;
+        const H = 1123;
+        const PAD = 32;
+        const FONT = "'Inter', Arial, Helvetica, sans-serif";
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 1588;
+        canvas.height = 2246;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Pure white background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        const rawName = candidateNameInput.value.trim() || '—';
+        const mod = moduleSelect.value;
+        const selectedTest = testSelect.value || '—';
+        const date = testDateInput.value || '—';
+        const answered = getAnsweredCount();
+
+        const isReading = mod === 'Reading';
+        const badgeBg = isReading ? '#ecfdf5' : '#eff6ff';
+        const badgeText = isReading ? '#047857' : '#1d4ed8';
+        const badgeBorder = isReading ? '#a7f3d0' : '#bfdbfe';
+
+        // 1. Header
+        let cursorY = PAD;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `700 24px ${FONT}`;
+        ctx.fillText('IELTS Answer Sheet', PAD, cursorY);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = `400 12.5px ${FONT}`;
+        ctx.fillText('Listening & Reading Practice • Auto-correct disabled', PAD, cursorY + 30);
+
+        // Module Pill Badge
+        const badgeStr = `${mod} Module`;
+        ctx.font = `600 12px ${FONT}`;
+        const badgeW = Math.max(126, ctx.measureText(badgeStr).width + 28);
+        const badgeH = 30;
+        const badgeX = W - PAD - badgeW;
+        const badgeY = cursorY + 8;
+        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 15);
+        ctx.fillStyle = badgeBg;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = badgeBorder;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = badgeText;
+        ctx.fillText(badgeStr, badgeX + badgeW / 2, badgeY + badgeH / 2);
+
+        // Divider
+        cursorY += 56;
+        ctx.beginPath();
+        ctx.moveTo(PAD, cursorY);
+        ctx.lineTo(W - PAD, cursorY);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.stroke();
+
+        // 2. 4-Field Candidate Info Bar
+        cursorY += 16;
+        const contentW = W - PAD * 2;
+        const cardGap = 10;
+        const nameW = Math.round(contentW * 0.38);
+        const modW = Math.round(contentW * 0.20);
+        const testW = Math.round(contentW * 0.19);
+        const dateW = contentW - nameW - modW - testW - cardGap * 3;
+        const cardH = 54;
+
+        const cards = [
+          { label: 'CANDIDATE NAME', value: rawName, x: PAD, w: nameW },
+          { label: 'MODULE', value: mod, x: PAD + nameW + cardGap, w: modW },
+          { label: 'TEST', value: selectedTest, x: PAD + nameW + cardGap + modW + cardGap, w: testW },
+          { label: 'TEST DATE', value: date, x: PAD + nameW + cardGap + modW + cardGap + testW + cardGap, w: dateW }
+        ];
+
+        for (const card of cards) {
+          drawRoundRect(ctx, card.x, cursorY, card.w, cardH, 8);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#64748b';
+          ctx.font = `600 9.5px ${FONT}`;
+          ctx.fillText(card.label, card.x + 12, cursorY + 17);
+
+          fillTextFit(
+            ctx,
+            card.value,
+            card.x + 12,
+            cursorY + 37,
+            card.w - 24,
+            13,
+            8.5,
+            '600',
+            FONT,
+            '#0f172a',
+            'left'
+          );
+        }
+
+        // 3. 2-Column 1–40 Grid (1–20 Left, 21–40 Right)
+        cursorY += cardH + 18;
+        const footerH = 38;
+        const availableH = H - PAD - footerH - cursorY;
+        const rowGap = 6;
+        const rowH = Math.floor((availableH - rowGap * 19) / 20);
+        const colGap = 18;
+        const colW = (contentW - colGap) / 2;
+
+        for (let col = 0; col < 2; col++) {
+          const colX = col === 0 ? PAD : PAD + colW + colGap;
+          for (let r = 0; r < 20; r++) {
+            const qNum = col * 20 + r + 1;
+            const rowY = cursorY + r * (rowH + rowGap);
+            const rowCenterY = rowY + rowH / 2;
+
+            // Outer row container
+            drawRoundRect(ctx, colX, rowY, colW, rowH, 7);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.stroke();
+
+            // Question Number (dead-center vertically)
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#64748b';
+            ctx.font = `600 12px ${FONT}`;
+            ctx.fillText(String(qNum), colX + 31, rowCenterY);
+
+            // Answer Box
+            const boxX = colX + 40;
+            const boxPadY = 4;
+            const boxY = rowY + boxPadY;
+            const boxW = colW - 46;
+            const boxH = rowH - boxPadY * 2;
+            const boxCenterY = boxY + boxH / 2;
+
+            drawRoundRect(ctx, boxX, boxY, boxW, boxH, 5);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+
+            // Answer Text (dead-center vertically)
+            const val = inputs[qNum - 1].value.trim();
+            if (val) {
+              fillTextFit(
+                ctx,
+                val,
+                boxX + 11,
+                boxCenterY,
+                boxW - 22,
+                13,
+                9,
+                '500',
+                FONT,
+                '#0f172a',
+                'left'
+              );
+            }
+          }
+        }
+
+        // 4. Footer
+        const footerY = H - PAD - 22;
+        ctx.beginPath();
+        ctx.moveTo(PAD, footerY - 12);
+        ctx.lineTo(W - PAD, footerY - 12);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#64748b';
+        ctx.font = `400 11.5px ${FONT}`;
+        ctx.fillText('IELTS Practice Sheet (Questions 1–40)', PAD, footerY + 2);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `600 11.5px ${FONT}`;
+        ctx.fillText(`Answered: ${answered} / ${TOTAL_QUESTIONS}`, W - PAD, footerY + 2);
+
+        return canvas;
+      }
+
+      // Submit & Download JPG
+      document.getElementById('btn-download-jpg').addEventListener('click', async () => {
+        if (!validateTestSelection()) return;
+        try {
+          showToast('Generating crisp JPG...');
+          const canvas = await renderCleanExportCanvas();
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+          const link = document.createElement('a');
+          link.download = getFileName('jpg');
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('JPG downloaded successfully!');
+        } catch (err) {
+          console.error('JPG export failed:', err);
+          showToast('Could not generate JPG. Please try again.');
+        }
+      });
+
+      // Submit & Download PDF
+      document.getElementById('btn-download-pdf').addEventListener('click', async () => {
+        if (!validateTestSelection()) return;
+        try {
+          showToast('Generating crisp PDF...');
+          const canvas = await renderCleanExportCanvas();
+          const imgData = canvas.toDataURL('image/jpeg', 0.96);
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4'
+          });
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const margin = 6;
+          const usableW = pageWidth - margin * 2;
+          const usableH = pageHeight - margin * 2;
+
+          const imgRatio = canvas.width / canvas.height;
+          const pageRatio = usableW / usableH;
+
+          let imgW, imgH;
+          if (imgRatio > pageRatio) {
+            imgW = usableW;
+            imgH = usableW / imgRatio;
+          } else {
+            imgH = usableH;
+            imgW = usableH * imgRatio;
+          }
+
+          const x = margin + (usableW - imgW) / 2;
+          const y = margin + (usableH - imgH) / 2;
+          pdf.addImage(imgData, 'JPEG', x, y, imgW, imgH);
+          pdf.save(getFileName('pdf'));
+          showToast('PDF downloaded successfully!');
+        } catch (err) {
+          console.error('PDF export failed:', err);
+          showToast('Could not generate PDF. Opening print view...');
+          window.print();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

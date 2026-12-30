@@ -48,78 +48,90 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
-  <!-- Floating IELTS Writing Timer (Auto 20-22m / 38-40m) -->
+  <!-- Auto-Start IELTS Writing Timer (T1: 20m | T2: 40m on first keystroke) -->
 <div id="ielts-timer-bar" style="
   position: sticky; top: 0; z-index: 9999;
   background: #0f172a; color: #f8fafc;
-  padding: 10px 18px; display: flex; flex-wrap: wrap;
-  align-items: center; justify-content: center; gap: 12px;
+  padding: 10px 18px; display: flex;
+  align-items: center; justify-content: center; gap: 14px;
   font-family: system-ui, sans-serif; border-bottom: 2px solid #334155;
   box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
   
-  <span style="font-size: 14px; font-weight: 600; color: #94a3b8;">⏱️ Timer:</span>
-  
-  <button onclick="setTimer(20, 'Task 1 (20m)')" style="background:#1e293b;color:#fff;border:1px solid #475569;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;">T1: 20m</button>
-  <button onclick="setTimer(22, 'Task 1 (22m)')" style="background:#1e293b;color:#fff;border:1px solid #475569;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;">T1: 22m</button>
-  <button onclick="setTimer(38, 'Task 2 (38m)')" style="background:#1e293b;color:#fff;border:1px solid #475569;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;">T2: 38m</button>
-  <button onclick="setTimer(40, 'Task 2 (40m)')" style="background:#1e293b;color:#fff;border:1px solid #475569;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;">T2: 40m</button>
-
-  <span id="timer-display" style="font-size: 20px; font-weight: 700; min-width: 72px; text-align: center; color: #38bdf8;">20:00</span>
-
-  <button id="timer-toggle" onclick="toggleTimer()" style="background:#16a34a;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:600;">Start</button>
-  <button onclick="resetTimer()" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;">Reset</button>
+  <span id="timer-label" style="font-size: 14px; font-weight: 600; color: #94a3b8;">⏱️ Task 2 (Auto-start on typing):</span>
+  <span id="timer-display" style="font-size: 22px; font-weight: 700; min-width: 75px; text-align: center; color: #38bdf8;">40:00</span>
+  <button onclick="resetAutoTimer()" style="background:#dc2626;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;">Reset</button>
 </div>
 
 <script>
-  let totalSeconds = 20 * 60;
-  let initialSeconds = 20 * 60;
+  let timerSeconds = 40 * 60;
   let timerInterval = null;
+  let timerStarted = false;
 
-  function updateDisplay() {
-    const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
-    const secs = String(totalSeconds % 60).padStart(2, '0');
+  function getSelectedTaskMinutes() {
+    const selects = document.querySelectorAll('select');
+    for (const s of selects) {
+      const txt = (s.options[s.selectedIndex]?.text || s.value || '').toLowerCase();
+      if (txt.includes('task 1') || txt.includes('150')) return { mins: 20, label: 'Task 1' };
+      if (txt.includes('task 2') || txt.includes('250')) return { mins: 40, label: 'Task 2' };
+    }
+    return { mins: 40, label: 'Task 2' };
+  }
+
+  function updateAutoDisplay() {
+    const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const secs = String(timerSeconds % 60).padStart(2, '0');
     const el = document.getElementById('timer-display');
     el.textContent = `${mins}:${secs}`;
-    el.style.color = totalSeconds <= 120 ? '#f87171' : '#38bdf8';
+    el.style.color = timerSeconds <= 120 ? '#f87171' : '#38bdf8';
   }
 
-  function setTimer(minutes) {
-    pauseTimer();
-    initialSeconds = minutes * 60;
-    totalSeconds = initialSeconds;
-    updateDisplay();
-  }
-
-  function toggleTimer() {
-    if (timerInterval) {
-      pauseTimer();
-    } else {
-      document.getElementById('timer-toggle').textContent = 'Pause';
-      document.getElementById('timer-toggle').style.background = '#d97706';
-      timerInterval = setInterval(() => {
-        if (totalSeconds > 0) {
-          totalSeconds--;
-          updateDisplay();
-        } else {
-          pauseTimer();
-          alert("Time's up! Stop writing and review your answers.");
-        }
-      }, 1000);
-    }
-  }
-
-  function pauseTimer() {
+  function resetAutoTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
-    document.getElementById('timer-toggle').textContent = 'Start';
-    document.getElementById('timer-toggle').style.background = '#16a34a';
+    timerStarted = false;
+    const task = getSelectedTaskMinutes();
+    timerSeconds = task.mins * 60;
+    document.getElementById('timer-label').textContent = `⏱️ ${task.label} (Auto-start on typing):`;
+    updateAutoDisplay();
   }
 
-  function resetTimer() {
-    pauseTimer();
-    totalSeconds = initialSeconds;
-    updateDisplay();
+  function startAutoTimer() {
+    if (timerStarted) return;
+    timerStarted = true;
+    const task = getSelectedTaskMinutes();
+    document.getElementById('timer-label').textContent = `⏱️ ${task.label} Running:`;
+    timerInterval = setInterval(() => {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        updateAutoDisplay();
+      } else {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        alert(`Time's up for ${task.label}! Stop writing and review your answers.`);
+      }
+    }, 1000);
   }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    resetAutoTimer();
+
+    // Task dropdown change thay to timer reset thay (20m or 40m)
+    document.querySelectorAll('select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        resetAutoTimer();
+      });
+    });
+
+    // Typing box ma pehlo letter/word lakhvo ke timer auto start
+    const essayBox = document.querySelector('textarea');
+    if (essayBox) {
+      essayBox.addEventListener('input', () => {
+        if (!timerStarted && essayBox.value.trim().length > 0) {
+          startAutoTimer();
+        }
+      });
+    }
+  });
 </script>
   <!-- Main Responsive Container -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
